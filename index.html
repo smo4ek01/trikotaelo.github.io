@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+<!--
+   ______                            __
+  / ____/___  ____ ___  ____  __  __/ /____  _____
+ / /   / __ \/ __ `__ \/ __ \/ / / / __/ _ \/ ___/
+/ /___/ /_/ / / / / / / /_/ / /_/ / /_/  __/ /
+\____/\____/_/ /_/ /_/ .___/\__,_/\__/\___/_/
+                    /_/
+        Created with Perplexity Computer
+        https://www.perplexity.ai/computer
+-->
+<meta name="generator" content="Perplexity Computer">
+<meta name="author" content="Perplexity Computer">
+<meta property="og:see_also" content="https://www.perplexity.ai/computer">
+<link rel="author" href="https://www.perplexity.ai/computer">
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Три Кота Хоккей — ELO Трекер</title>
+<link href="https://api.fontshare.com/v2/css?f[]=chillax@400,500,600,700&f[]=general-sans@400,500,600,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./base.css">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div class="app">
+    <!-- Header -->
+    <header class="header">
+      <div class="header-left">
+        <svg class="logo" viewBox="0 0 36 36" width="36" height="36" aria-label="Логотип">
+          <circle cx="18" cy="18" r="16" fill="var(--color-accent)" opacity="0.15"/>
+          <path d="M10 24 L18 8 L26 24 Z" fill="none" stroke="var(--color-accent)" stroke-width="2" stroke-linejoin="round"/>
+          <circle cx="14" cy="18" r="2" fill="var(--color-accent)"/>
+          <circle cx="22" cy="18" r="2" fill="var(--color-accent)"/>
+          <path d="M14 22 Q18 26 22 22" fill="none" stroke="var(--color-accent)" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        <h1 class="title">Три Кота Хоккей</h1>
+      </div>
+      <div class="header-right">
+        <button class="icon-btn" data-theme-toggle aria-label="Сменить тему">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- SCREEN: Registration -->
+    <section class="screen" id="screen-register">
+      <div class="card register-card">
+        <div class="card-icon">🏒</div>
+        <h2 class="card-title">Добро пожаловать!</h2>
+        <p class="card-desc">Введи свой никнейм, чтобы начать отслеживать ELO</p>
+        <div class="input-group">
+          <input type="text" id="input-nickname" placeholder="Твой никнейм" maxlength="20" autocomplete="off">
+          <span class="input-hint" id="nickname-hint"></span>
+        </div>
+        <button class="btn btn-primary" id="btn-register">Зарегистрироваться</button>
+      </div>
+    </section>
+
+    <!-- SCREEN: Set Hours -->
+    <section class="screen hidden" id="screen-hours">
+      <div class="card">
+        <div class="card-icon">⏰</div>
+        <h2 class="card-title">Сколько часов ты играл?</h2>
+        <p class="card-desc">Укажи количество часов в хоккее из Три Кота</p>
+        <div class="input-group">
+          <input type="number" id="input-hours" placeholder="Количество часов" min="0" max="100000">
+        </div>
+        <button class="btn btn-primary" id="btn-set-hours">Продолжить</button>
+      </div>
+    </section>
+
+    <!-- SCREEN: Main Dashboard -->
+    <section class="screen hidden" id="screen-main">
+      <!-- Player Stats -->
+      <div class="stats-card">
+        <div class="stats-header">
+          <div class="player-info">
+            <span class="player-name" id="player-name"></span>
+            <span class="player-hours" id="player-hours"></span>
+          </div>
+          <div class="elo-badge">
+            <span class="elo-label">ELO</span>
+            <span class="elo-value" id="elo-value">0</span>
+          </div>
+        </div>
+        <!-- ELO Progress Bar -->
+        <div class="elo-bar-wrapper">
+          <div class="elo-bar">
+            <div class="elo-bar-fill" id="elo-bar-fill"></div>
+          </div>
+          <div class="elo-bar-labels">
+            <span>0</span>
+            <span>100 000 000</span>
+          </div>
+        </div>
+        <div class="stats-row">
+          <div class="stat-item">
+            <span class="stat-num" id="stat-matches">0</span>
+            <span class="stat-label">Матчей</span>
+          </div>
+          <div class="stat-item wins">
+            <span class="stat-num" id="stat-wins">0</span>
+            <span class="stat-label">Побед</span>
+          </div>
+          <div class="stat-item losses">
+            <span class="stat-num" id="stat-losses">0</span>
+            <span class="stat-label">Поражений</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="tabs">
+        <button class="tab active" data-tab="match">Записать матч</button>
+        <button class="tab" data-tab="history">История</button>
+        <button class="tab" data-tab="leaderboard">Рейтинг</button>
+      </div>
+
+      <!-- TAB: Record Match -->
+      <div class="tab-content" id="tab-match">
+        <div class="card">
+          <h3 class="card-subtitle">Выбери персонажа</h3>
+          <div class="characters">
+            <div class="team-group">
+              <span class="team-label team-a">Команда 1</span>
+              <div class="team-chars">
+                <button class="char-btn" data-char="Боня">
+                  <div class="char-avatar bonya">Б</div>
+                  <span>Боня</span>
+                </button>
+                <button class="char-btn" data-char="Карамелька">
+                  <div class="char-avatar karamelka">К</div>
+                  <span>Карамелька</span>
+                </button>
+              </div>
+            </div>
+            <div class="team-group">
+              <span class="team-label team-b">Команда 2</span>
+              <div class="team-chars">
+                <button class="char-btn" data-char="Коржик">
+                  <div class="char-avatar korzhik">К</div>
+                  <span>Коржик</span>
+                </button>
+                <button class="char-btn" data-char="Компот">
+                  <div class="char-avatar kompot">К</div>
+                  <span>Компот</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <h3 class="card-subtitle">Укажи счёт</h3>
+          <div class="score-input">
+            <div class="score-side">
+              <span class="score-label">Мой счёт</span>
+              <div class="score-picker">
+                <button class="score-minus" data-target="my-score">−</button>
+                <span class="score-display" id="my-score">0</span>
+                <button class="score-plus" data-target="my-score">+</button>
+              </div>
+            </div>
+            <div class="score-vs">VS</div>
+            <div class="score-side">
+              <span class="score-label">Счёт врага</span>
+              <div class="score-picker">
+                <button class="score-minus" data-target="enemy-score">−</button>
+                <span class="score-display" id="enemy-score">0</span>
+                <button class="score-plus" data-target="enemy-score">+</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="elo-preview" id="elo-preview" hidden>
+            <span id="elo-preview-text"></span>
+          </div>
+
+          <button class="btn btn-primary btn-full" id="btn-record">Записать результат</button>
+        </div>
+      </div>
+
+      <!-- TAB: Match History -->
+      <div class="tab-content hidden" id="tab-history">
+        <div class="card">
+          <div class="history-list" id="history-list">
+            <p class="empty-state">Матчей пока нет</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: Leaderboard -->
+      <div class="tab-content hidden" id="tab-leaderboard">
+        <div class="card">
+          <div class="leaderboard" id="leaderboard">
+            <p class="empty-state">Загрузка...</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Result Toast -->
+    <div class="toast" id="toast" hidden>
+      <span id="toast-text"></span>
+    </div>
+
+    <footer class="footer">
+      <a href="https://www.perplexity.ai/computer" target="_blank" rel="noopener noreferrer">
+        Created with Perplexity Computer
+      </a>
+    </footer>
+  </div>
+
+  <script src="./app.js"></script>
+<script data-pplx-inline-edit>
+(function(){
+  if(window===window.top)return;
+  function inlineAll(orig,clone){
+    if(orig.nodeType!==1)return;
+    try{
+      var cs=getComputedStyle(orig);
+      var t='';
+      for(var i=0;i<cs.length;i++){t+=cs[i]+':'+cs.getPropertyValue(cs[i])+';';}
+      clone.style.cssText=t;
+    }catch(e){}
+    var oc=orig.children,cc=clone.children;
+    for(var j=0;j<oc.length&&j<cc.length;j++){inlineAll(oc[j],cc[j]);}
+  }
+  function stripExternal(clone){
+    var imgs=clone.querySelectorAll('img');
+    for(var i=0;i<imgs.length;i++){
+      var s=imgs[i].getAttribute('src');
+      if(s&&!s.startsWith('data:'))imgs[i].removeAttribute('src');
+    }
+    var all=clone.querySelectorAll('*');
+    for(var i=0;i<all.length;i++){
+      var st=all[i].style.cssText;
+      if(st&&st.indexOf('url(')>=0){
+        all[i].style.cssText=st.replace(/url\(["']?(?!data:)[^)"']*["']?\)/gi,'none');
+      }
+    }
+  }
+  window.addEventListener('message',function(e){
+    if(!e.data||e.data.type!=='INLINE_EDIT_CAPTURE_REQUEST')return;
+    var scrollX=window.scrollX||window.pageXOffset||0;
+    var scrollY=window.scrollY||window.pageYOffset||0;
+    var w=window.innerWidth,h=window.innerHeight;
+    try{
+      var clone=document.documentElement.cloneNode(true);
+      var rm=clone.querySelectorAll('script,link[rel="stylesheet"],style');
+      for(var i=0;i<rm.length;i++){rm[i].remove();}
+      inlineAll(document.documentElement,clone);
+      stripExternal(clone);
+      var html=new XMLSerializer().serializeToString(clone);
+      var svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'">'
+        +'<foreignObject width="100%" height="100%">'
+        +'<div xmlns="http://www.w3.org/1999/xhtml" style="width:'+w+'px;height:'+h+'px;overflow:hidden">'
+        +'<div style="transform:translate(-'+scrollX+'px,-'+scrollY+'px);transform-origin:top left">'
+        +html+'</div></div></foreignObject></svg>';
+      var svgUrl='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+      var img=new Image();
+      img.onload=function(){
+        var c=document.createElement('canvas');c.width=w;c.height=h;
+        c.getContext('2d').drawImage(img,0,0);
+        window.parent.postMessage({type:'INLINE_EDIT_SCREENSHOT_RESULT',dataUrl:c.toDataURL('image/png'),scrollX:scrollX,scrollY:scrollY},'*');
+      };
+      img.onerror=function(){
+        window.parent.postMessage({type:'INLINE_EDIT_SCREENSHOT_RESULT',dataUrl:null,scrollX:scrollX,scrollY:scrollY},'*');
+      };
+      img.src=svgUrl;
+    }catch(err){
+      window.parent.postMessage({type:'INLINE_EDIT_SCREENSHOT_RESULT',dataUrl:null,scrollX:scrollX,scrollY:scrollY},'*');
+    }
+  });
+})();
+</script></body>
+</html>
